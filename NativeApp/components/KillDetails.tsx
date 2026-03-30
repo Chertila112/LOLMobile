@@ -1,4 +1,4 @@
-import { MatchContext } from '@/app/match/[id]';
+import { MatchContext } from '@/contexts/useMatchContext';
 import { ChampionKillEvent } from '@/hooks/memo/useEvents';
 import { event } from '@/types/matchTimeline';
 import React, { ReactNode, useContext, useState } from 'react'
@@ -37,6 +37,7 @@ const KillDetails = ({ settings, event, children }: KillDetailsProps) => {
     width: 250,
     offset: 40
   }
+
   const data = event as ChampionKillEvent;
 
   return (

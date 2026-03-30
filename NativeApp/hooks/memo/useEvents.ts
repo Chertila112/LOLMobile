@@ -15,7 +15,7 @@ function isParticipantKillEvent(
 
 export const useEvents = (participantId: number, data: MatchTimeline | undefined): participantEvents => {
   if (!data)
-    return { participantId: -1, events: [] };
+    throw new Error('Timeline cannot be undefined')
 
   return useMemo(() => {
 

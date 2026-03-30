@@ -22,7 +22,7 @@ const MatchCard = ({ matchId, players, puuid }: MatchCardProps) => {
   const player = players.find(p => p.puuid === puuid) as Participant;
 
   return (
-    <Link href={`/match/${matchId}|${puuid}`}>
+    <Link href={`/match/${matchId}`}>
       <CardWrapperShadow>
         <View className='w-full p-4 flex-row bg-dark-2 rounded-3xl gap-2 min-h-[90px]'>
           <View className='h-[70px] w-[70px] flex-1 my-auto overflow-hidden rounded-l-2xl border border-dark-6'>

@@ -2,13 +2,13 @@ import { create } from 'zustand';
 import { Participant } from '@/types/types';
 
 interface PlayerStore {
-  currentPlayer: Participant | null;
-  setCurrentPlayer: (player: Participant | null) => void;
+  currentPlayerId: string,
+  setCurrentPlayerId: (playerId: string) => void;
   clearCurrentPlayer: () => void;
 }
 
 export const usePlayerStore = create<PlayerStore>((set) => ({
-  currentPlayer: null,
-  setCurrentPlayer: (player) => set({ currentPlayer: player }),
-  clearCurrentPlayer: () => set({ currentPlayer: null })
+  currentPlayerId: "",
+  setCurrentPlayerId: (playerId) => set({ currentPlayerId: playerId }),
+  clearCurrentPlayer: () => set({ currentPlayerId: "" })
 }));

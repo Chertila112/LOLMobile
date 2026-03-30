@@ -1,16 +1,14 @@
 import { MatchInfo, MatchInfoSchema } from "@/types/types"
-
+import { base } from "./variables";
 
 
 export const get_match = async (matchId: string): Promise<MatchInfo> => {
-
-  const base = "http://192.168.1.95:8000";
 
   const url = new URL(
     `/api/match/${encodeURIComponent(matchId)}`,
     base
   );
-
+  console.log(url)
   const response = await fetch(url.toString());
 
   if (!response.ok) {

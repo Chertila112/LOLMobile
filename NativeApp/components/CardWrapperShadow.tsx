@@ -1,13 +1,14 @@
-import { View, StyleSheet } from 'react-native'
+import { View, StyleSheet, ViewStyle } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
 
 interface CardWrapperShadowProps {
   children: React.ReactNode;
   radius?: number;
+  style?: ViewStyle;
 }
 
-function CardWrapperShadow({ radius, children }: CardWrapperShadowProps) {
+function CardWrapperShadow({ style, radius, children }: CardWrapperShadowProps) {
   const styles = StyleSheet.create({
     wrapper: {
       width: '100%',
@@ -21,7 +22,7 @@ function CardWrapperShadow({ radius, children }: CardWrapperShadowProps) {
   });
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, style]}>
       <LinearGradient
         colors={[
           'rgba(255, 255, 255, 0.20)',

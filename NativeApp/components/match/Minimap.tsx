@@ -1,10 +1,11 @@
-import { MatchContext } from '@/app/match/[id]'
+import { MatchContext } from '@/contexts/useMatchContext'
 import { ChampionKillEvent, useEvents } from '@/hooks/memo/useEvents'
-import { event, MatchTimeline } from '@/types/matchTimeline'
+import { MatchTimeline } from '@/types/matchTimeline'
 import { useContext } from 'react'
-import { Image, ImageBackground, Pressable, View } from 'react-native'
+import { Image, ImageBackground, View } from 'react-native'
 import KillDetails from '../KillDetails'
-import CardWrapperShadow from '../CardWrapperShadow'
+import { useQuery } from '@tanstack/react-query'
+import { timelineOptions } from '@/hooks/timelineQueryProps'
 
 
 interface MinimapData {
@@ -20,14 +21,13 @@ interface EventData {
     y: number
   }
 }
-interface MinimapProps {
-  timelineData: MatchTimeline,
-  participantId: number
-}
 
-const Minimap = ({ participantId, timelineData }: MinimapProps) => {
+const Minimap = () => {
   const match = useContext(MatchContext);
-  console.log(match);
+  if (!match)
+    throw new Error('No match info, value can\'t be undefined!')
+  const { data: timelineData } = useQuery((timelineOptions(match?.matchData.metadata.matchId)))
+  const participantId = match?.currentPlayer.participantId;
   const events = useEvents(participantId, timelineData);
 
   const minimapSettings: MinimapData = {

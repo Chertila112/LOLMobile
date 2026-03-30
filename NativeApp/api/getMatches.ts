@@ -1,5 +1,6 @@
 import { MatchInfo } from "@/types/types";
 import { MatchInfoSchema } from "@/types/types";
+import { base } from "./variables";
 import z from "zod";
 
 export const getMatches = async (
@@ -7,7 +8,6 @@ export const getMatches = async (
   tag: string,
   region: string
 ): Promise<MatchInfo[]> => {
-  const base = "http://192.168.1.95:8000";
 
   const url = new URL(
     `/api/matches/${encodeURIComponent(region)}/${encodeURIComponent(username.toLowerCase())}/${encodeURIComponent(tag.toLowerCase())}`,

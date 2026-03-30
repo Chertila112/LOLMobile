@@ -1,8 +1,17 @@
 import { SummonerRank } from "@/types/types";
 import { SummonerRankSchema } from "@/types/types";
+import { base } from "./variables";
 
 async function getRankedStats(username: string, tag: string, region: string): Promise<SummonerRank> {
-  const response = await fetch(`http://192.168.1.95:8000/api/main_user_info/${region}/${username}/${tag}`.toLowerCase());
+
+
+  const url = new URL(
+    `/api/main_user_info/${encodeURIComponent(region)}/${encodeURIComponent(username.toLowerCase())}/${encodeURIComponent(tag.toLowerCase())}`,
+    base
+  );
+
+  console.log(url)
+  const response = await fetch(url.toString());
   if (!response.ok) {
     throw new Error(`HTTPError, status: ${response.status}`)
   }

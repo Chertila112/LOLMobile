@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Summoner } from "@/types/types";
 import MainStats from "@/components/layout/MainStats";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePlayerStore } from "@/hooks/stores/currentPlayerStore";
 
 export default function Index() {
   const [summonerContext, setSummonerContext] = useState<Summoner | null>(null);

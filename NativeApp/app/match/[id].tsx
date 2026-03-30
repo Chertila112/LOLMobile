@@ -13,35 +13,28 @@ import { useTeamGoldTimeline, useTotalGold } from '@/hooks/memo/useTeamGold';
 import { useGameDuration } from '@/hooks/memo/useGameDuration';
 import { useCurrentPlayer } from '@/hooks/stores/useCurrentPlayer';
 import Minimap from '@/components/match/Minimap';
-import { createContext } from 'react';
-import { MatchInfo, Participant } from '@/types/types';
-
-type MatchContext = {
-  matchData: MatchInfo,
-  currentPlayer: Participant,
-}
-
-
-export const MatchContext = createContext<MatchContext | undefined>(undefined);
+import { MatchContext } from '@/contexts/useMatchContext';
+import { usePlayerStore } from '@/hooks/stores/currentPlayerStore';
 
 const MatchDetails = () => {
   const { id } = useLocalSearchParams();
   if (!id) return null;
-  const [matchId, puuid] = id.toString().split('|');
-
+  const matchId = id.toString();
   const { data: matchInfoData, error: matchInfoError, isPending: matchInfoPending } = useMatch(matchId);
   const { data: timelineData, error: timelineError, isPending: timelinePending } = useQuery(timelineOptions(matchId));
 
-  //DATA HOOKS 
 
+  //DATA HOOKS 
   const { team100, team200 } = useTeamSplit(matchInfoData);
   const { tframe1, tframe2 } = useTimelineFrames(timelineData);
   const { t1gold, t2gold } = useTeamGoldTimeline(tframe1, tframe2);
   const totalGold = useTotalGold(team100, team200);
   const gameDuration = useGameDuration(matchInfoData);
-  const currentPlayer = useCurrentPlayer(matchInfoData, puuid);
+  const currentPlayerId = usePlayerStore(state => state.currentPlayerId)
+  const currentPlayerData = useCurrentPlayer(matchInfoData, currentPlayerId);
 
-  if (!currentPlayer) {
+
+  if (!currentPlayerData) {
     return <View className='loading bg-dark-1'></View>
   }
 
@@ -51,12 +44,12 @@ const MatchDetails = () => {
 
   if (matchInfoError) return <Popup msg={matchInfoError.message} />;
 
-  const isTeam1 = currentPlayer ? currentPlayer.participantId <= 5 : true;
+  const isTeam1 = currentPlayerData ? currentPlayerData.participantId <= 5 : true;
 
   return (
     <ScrollView className='bg-dark-1'>
       {timelineError && <Popup msg={timelineError.message} />}
-      <MatchContext value={{ matchData: matchInfoData, currentPlayer: currentPlayer }} >
+      <MatchContext value={{ matchData: matchInfoData, currentPlayer: currentPlayerData }} >
         <View className='justify-start pb-10 gap-2 px-4 pt-10 items-center'>
 
           {matchInfoData && (
@@ -68,17 +61,14 @@ const MatchDetails = () => {
 
           {timelinePending && <View className='loading'></View>}
 
-          {!timelinePending && !timelineError && timelineData && currentPlayer && (
+          {!timelinePending && !timelineError && timelineData && currentPlayerData && (
             <>
               <GoldAdvantageGraph
                 team1gold={isTeam1 ? t1gold : t2gold}
                 team2gold={isTeam1 ? t2gold : t1gold}
               />
 
-              <Minimap
-                participantId={currentPlayer.participantId}
-                timelineData={timelineData}
-              />
+              <Minimap />
             </>
           )}
         </View>

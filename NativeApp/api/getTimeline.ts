@@ -1,7 +1,7 @@
 import { MatchTimeline, MatchTimelineSchema } from "@/types/matchTimeline"
+import { base } from "./variables";
 
 export const getTimeline = async (matchId: string): Promise<MatchTimeline> => {
-  const base = "http://192.168.1.95:8000";
 
   const url = new URL(
     `/api/match/${encodeURIComponent(matchId)}/timeline`,

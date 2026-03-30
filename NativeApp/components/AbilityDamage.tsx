@@ -1,7 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import { View, Text } from 'react-native';
 import { ChampionKillEvent } from '@/hooks/memo/useEvents';
-import { MatchContext } from '@/app/match/[id]';
+import { MatchContext } from '@/contexts/useMatchContext';
 import ImageContainer from './ImageContainer';
 import { DDragon } from '@/utils/ddragon';
 
@@ -33,7 +33,7 @@ const AbilityDamage = ({ damageData }: AbilityDamageProps) => {
       .filter(
         (event) =>
           event.participantId === participantId &&
-          event.spellName?.length > 0
+          event.spellName?.length >= 0
       )
       .map((event) => {
         let rawKey: string;
@@ -77,7 +77,8 @@ const AbilityDamage = ({ damageData }: AbilityDamageProps) => {
   const maxDamage = sortedSpells[0].totalDamage;
   const heights: number[] = sortedSpells.flatMap(v => Math.max(v.totalDamage / maxDamage) * 70, 1);
   console.log(sortedSpells);
-  if (!matchData) return null;
+
+  if (!matchData) return;
 
   return (
     <View className="flex-row gap-1">
