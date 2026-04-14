@@ -15,6 +15,12 @@ import { useCurrentPlayer } from '@/hooks/stores/useCurrentPlayer';
 import Minimap from '@/components/match/Minimap';
 import { MatchContext } from '@/contexts/useMatchContext';
 import { usePlayerStore } from '@/hooks/stores/currentPlayerStore';
+import TotalCSBar from '@/components/user/TotalCSBar';
+import DamageDealtBar from '@/components/user/DamageDealtBar';
+import PlayerItems from '@/components/user/PlayerItems';
+import CardWrapperShadow from '@/components/CardWrapperShadow';
+import SummonerSpell from '@/components/SummonerSpell';
+import PlayerRunes from '@/components/user/PlayerRunes';
 
 const MatchDetails = () => {
   const { id } = useLocalSearchParams();
@@ -46,6 +52,8 @@ const MatchDetails = () => {
 
   const isTeam1 = currentPlayerData ? currentPlayerData.participantId <= 5 : true;
 
+
+  //TODO: Add some form of navigation to graphs, cuz now its lowkey bad
   return (
     <ScrollView className='bg-dark-1'>
       {timelineError && <Popup msg={timelineError.message} />}
@@ -58,7 +66,29 @@ const MatchDetails = () => {
               <ParticipantsList team100={team100} team200={team200} />
             </View>
           )}
-
+          <CardWrapperShadow radius={12}>
+            <View className='bg-dark-2 gap-2 flex-row rounded-xl p-2'>
+              <View className='bg-dark-3 p-2 rounded-xl flex-1'>
+                <PlayerItems items={[
+                  currentPlayerData.item0,
+                  currentPlayerData.item1,
+                  currentPlayerData.item2,
+                  currentPlayerData.item3,
+                  currentPlayerData.item4,
+                  currentPlayerData.item5,
+                ]}></PlayerItems>
+              </View>
+              <View className='flex-row  bg-dark-3 px-2 rounded-xl gap-2'>
+                <View className='gap-2 justify-center'>
+                  <SummonerSpell height={45} width={45} spellId={currentPlayerData.summoner1Id} />
+                  <SummonerSpell height={45} width={45} spellId={currentPlayerData.summoner2Id} />
+                </View>
+                <View>
+                  <PlayerRunes />
+                </View>
+              </View>
+            </View>
+          </CardWrapperShadow>
           {timelinePending && <View className='loading'></View>}
 
           {!timelinePending && !timelineError && timelineData && currentPlayerData && (
@@ -67,12 +97,13 @@ const MatchDetails = () => {
                 team1gold={isTeam1 ? t1gold : t2gold}
                 team2gold={isTeam1 ? t2gold : t1gold}
               />
-
+              <TotalCSBar />
+              <DamageDealtBar />
               <Minimap />
             </>
           )}
         </View>
-      </MatchContext>
+      </MatchContext >
     </ScrollView >
   );
 };

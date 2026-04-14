@@ -205,7 +205,7 @@ export const MatchInfoSchema = z.object({
           EPIC_MONSTER_KILL: z.object({ featState: z.number() }),
           FIRST_BLOOD: z.object({ featState: z.number() }),
           FIRST_TURRET: z.object({ featState: z.number() })
-        }),
+        }).optional(),
         objectives: z.object({
           atakhan: z.object({ first: z.boolean(), kills: z.number() }),
           baron: z.object({ first: z.boolean(), kills: z.number() }),

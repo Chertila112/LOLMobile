@@ -12,7 +12,7 @@ const PlayerItems = ({ items }: PlayerItemsProps) => {
   const bottomRow = items.slice(3, 6);
 
   return (
-    <View className='px-2 py-1 flex-1 flex-column min-h-[70px] w-1/2 gap-1 rounded-r-2xl'>
+    <View className='px-2 py-1 flex-1 flex-column min-h-[70px] gap-1 rounded-r-2xl'>
       <ItemRow items={topRow} />
       <ItemRow items={bottomRow} />
     </View>
@@ -25,7 +25,7 @@ interface ItemRowProps {
 
 const ItemRow = ({ items }: ItemRowProps) => {
   return (
-    <View className='flex-row gap-1 flex-1'>
+    <View className='flex-row gap-1 flex-1 w-full'>
       {items.map((itemId, index) => (
         <PlayerItem key={index} itemId={itemId} />
       ))}
@@ -39,10 +39,13 @@ interface PlayerItemProps {
 
 const PlayerItem = ({ itemId }: PlayerItemProps) => {
   return (
-    <View className='player-item'>
+    <View className='player-item aspect-square'>
       <ImageContainer src={DDragon.getItem(itemId)} />
     </View>
   );
 };
 
+export { PlayerItem }
+
 export default PlayerItems;
+

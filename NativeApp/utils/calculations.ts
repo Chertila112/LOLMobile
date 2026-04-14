@@ -6,4 +6,3 @@ export const calculateFarm = (player: Participant) => player.neutralMinionsKille
 
 export const calculateKDA = (kills: number, deaths: number, assists: number) => deaths != 0 ? ((kills + assists) / deaths).toFixed(2) : (kills + assists);
 
-

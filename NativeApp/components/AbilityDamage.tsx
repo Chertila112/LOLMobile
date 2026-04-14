@@ -24,11 +24,12 @@ const AUTO_ATTACK_ICON = 'https://raw.communitydragon.org/latest/game/assets/ux/
 const AbilityDamage = ({ damageData }: AbilityDamageProps) => {
   const matchData = useContext(MatchContext);
 
+  if (!matchData) return;
+
   const sortedSpells = useMemo<DamageSpell[]>(() => {
-    if (!matchData?.currentPlayer) return [];
 
     const { participantId, championName } = matchData.currentPlayer;
-
+    console.log(damageData)
     return damageData.victimDamageReceived
       .filter(
         (event) =>
@@ -74,9 +75,8 @@ const AbilityDamage = ({ damageData }: AbilityDamageProps) => {
       .sort((a, b) => b.totalDamage - a.totalDamage);
   }, [damageData, matchData]);
 
-  const maxDamage = sortedSpells[0].totalDamage;
+  const maxDamage = sortedSpells.length > 0 ? sortedSpells[0].totalDamage : 0;
   const heights: number[] = sortedSpells.flatMap(v => Math.max(v.totalDamage / maxDamage) * 70, 1);
-  console.log(sortedSpells);
 
   if (!matchData) return;
 

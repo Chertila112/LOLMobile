@@ -4,9 +4,11 @@ import { DDragon } from "@/utils/ddragon";
 
 interface SummonerSpellProps {
   spellId: number;
+  height?: number;
+  width?: number;
 }
 
-const SummonerSpell = ({ spellId }: SummonerSpellProps) => (
+const SummonerSpell = ({ spellId, height, width }: SummonerSpellProps) => (
   <Image
     className='border border-dark-6 rounded'
     source={{
@@ -15,7 +17,7 @@ const SummonerSpell = ({ spellId }: SummonerSpellProps) => (
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
       }
     }}
-    style={{ height: 31, width: 31 }}
+    style={{ height: !height ? 31 : height, width: !width ? 31 : width }}
   />
 );
 

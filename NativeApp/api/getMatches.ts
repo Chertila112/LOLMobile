@@ -26,10 +26,12 @@ export const getMatches = async (
   }
 
   const data: unknown = await response.json();
+  console.log(data);
   const MatchesArraySchema = z.array(MatchInfoSchema);
 
   const parsed = MatchesArraySchema.safeParse(data);
   if (!parsed.success) {
+    console.log(parsed.error.message);
     throw new Error(parsed.error.message);
   }
 

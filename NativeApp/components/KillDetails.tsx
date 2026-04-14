@@ -27,9 +27,10 @@ interface KillDetailsProps {
 
 //closer to left side => 0 | in the middle => actual position centered | closer to right => sticked to the right side
 //unreadable horseshit idk why, but let it be
-const dynamicPos = (x: number, width: number): number => x < 120 ? 0 : (x > 200 ? 300 - x : x - width / 2)
+const dynamicPos = (x: number, width: number): number => x < 120 ? 0 : (x + width / 2 > 300 ? 320 - width : x - width / 2)
 
 const KillDetails = ({ settings, event, children }: KillDetailsProps) => {
+  const [width, setWidth] = useState(0);
   const [visible, setVisible] = useState<boolean>(false);
   const matchData = useContext(MatchContext);
   const styles = {
@@ -39,10 +40,11 @@ const KillDetails = ({ settings, event, children }: KillDetailsProps) => {
   }
 
   const data = event as ChampionKillEvent;
-
+  console.log("KillDetails -> AbilityDamage", data);
   return (
     <>
       {visible && <Animated.View
+        onLayout={e => setWidth(e.nativeEvent.layout.width)}
         entering={FadeInDown.duration(200)}
         style={{
           width: 'auto',
@@ -51,7 +53,7 @@ const KillDetails = ({ settings, event, children }: KillDetailsProps) => {
           borderRadius: 16,
           backgroundColor: '#282C3E',
           bottom: settings.position.y + styles.offset,
-          left: dynamicPos(settings.position.x, styles.width),
+          left: dynamicPos(settings.position.x, width),
           zIndex: 10,
           padding: 4,
           display: 'flex'
@@ -111,7 +113,10 @@ const KillDetails = ({ settings, event, children }: KillDetailsProps) => {
           justifyContent: 'center',
           alignItems: 'center'
         }}
-        onPressIn={() => setVisible(true)}
+        onPressIn={() => {
+          setVisible(true)
+          console.log(settings.position.x, width);
+        }}
         onPressOut={() => setVisible(false)}>
         {children}
       </Pressable>

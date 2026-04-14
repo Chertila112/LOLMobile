@@ -1,4 +1,4 @@
-import { MatchContext } from '@/contexts/useMatchContext'
+import { MatchContext, useMatchContext } from '@/contexts/useMatchContext'
 import { ChampionKillEvent, useEvents } from '@/hooks/memo/useEvents'
 import { MatchTimeline } from '@/types/matchTimeline'
 import { useContext } from 'react'
@@ -6,6 +6,7 @@ import { Image, ImageBackground, View } from 'react-native'
 import KillDetails from '../KillDetails'
 import { useQuery } from '@tanstack/react-query'
 import { timelineOptions } from '@/hooks/timelineQueryProps'
+import CardWrapperShadow from '../CardWrapperShadow'
 
 
 interface MinimapData {
@@ -23,11 +24,11 @@ interface EventData {
 }
 
 const Minimap = () => {
-  const match = useContext(MatchContext);
+  const match = useMatchContext();
   if (!match)
     throw new Error('No match info, value can\'t be undefined!')
   const { data: timelineData } = useQuery((timelineOptions(match?.matchData.metadata.matchId)))
-  const participantId = match?.currentPlayer.participantId;
+  const participantId = match.currentPlayer.participantId;
   const events = useEvents(participantId, timelineData);
 
   const minimapSettings: MinimapData = {
@@ -35,55 +36,56 @@ const Minimap = () => {
     width: 355,
   }
   return (
-    <ImageBackground
-      source={require('../../assets/images/minimap.png')}
-      imageStyle={{
-        marginVertical: 2,
-        borderRadius: 16,
-        borderWidth: 4,
-        borderColor: '#232323',
-        backgroundColor: '#343434',
-      }}
-      style={{
-        height: minimapSettings.height,
-        width: minimapSettings.width,
-      }}
-    >
-      <View className=' h-full'>
+    <CardWrapperShadow radius={16}>
+      <ImageBackground
+        source={require('../../assets/images/minimap.png')}
+        imageStyle={{
+          borderRadius: 16,
+          borderWidth: 4,
+          borderColor: '#232323',
+          backgroundColor: '#343434',
+        }}
+        style={{
+          height: minimapSettings.height,
+          width: minimapSettings.width,
+        }}
+      >
+        <View className=' h-full'>
 
-        {events.events.map((e, index) => {
-          const WIDTH = 12;
-          const HEIGHT = 12;
-          const killEvent = e as ChampionKillEvent;
-          const kill: EventData = {
-            height: HEIGHT,
-            width: WIDTH,
-            position: {
-              x: killEvent.position.x / 15000 * minimapSettings.width - WIDTH / 2,
-              y: killEvent.position.y / 15200 * (minimapSettings.height - 10) - HEIGHT / 2,
+          {events.events.map((e, index) => {
+            const WIDTH = 12;
+            const HEIGHT = 12;
+            const killEvent = e as ChampionKillEvent;
+            const kill: EventData = {
+              height: HEIGHT,
+              width: WIDTH,
+              position: {
+                x: killEvent.position.x / 15000 * minimapSettings.width - WIDTH / 2,
+                y: killEvent.position.y / 15200 * (minimapSettings.height - 10) - HEIGHT / 2,
+              }
             }
+            return (
+              <KillDetails
+                key={index}
+                event={killEvent}
+                settings={kill}>
+                <View
+                >
+                  <Image
+                    source={require('@/assets/images/swords.png')}
+                    style={{
+                      height: kill.height,
+                      width: kill.width,
+                    }}>
+                  </Image>
+                </View>
+              </KillDetails>
+            )
           }
-          return (
-            <KillDetails
-              key={index}
-              event={killEvent}
-              settings={kill}>
-              <View
-              >
-                <Image
-                  source={require('@/assets/images/swords.png')}
-                  style={{
-                    height: kill.height,
-                    width: kill.width,
-                  }}>
-                </Image>
-              </View>
-            </KillDetails>
-          )
-        }
-        )}
-      </View>
-    </ImageBackground>
+          )}
+        </View>
+      </ImageBackground>
+    </CardWrapperShadow>
   )
 }
 

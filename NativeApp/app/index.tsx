@@ -4,12 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import { Summoner } from "@/types/types";
 import MainStats from "@/components/layout/MainStats";
 import { useQueryClient } from "@tanstack/react-query";
-import { usePlayerStore } from "@/hooks/stores/currentPlayerStore";
+import { useAssetsStore } from "@/hooks/stores/assetsStore";
+
+
 
 export default function Index() {
   const [summonerContext, setSummonerContext] = useState<Summoner | null>(null);
   const translateY = useRef(new Animated.Value(300)).current;
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    useAssetsStore.getState().fetchAssets();
+  }, []);
 
   useEffect(() => {
     if (summonerContext) {
