@@ -24,7 +24,7 @@ export const getTimeline = async (matchId: string): Promise<MatchTimeline> => {
   const parsed = MatchTimelineSchema.safeParse(data)
 
   if (!parsed.success) {
-    throw new Error(parsed.error.message);
+    return undefined;
   }
 
   return parsed.data;

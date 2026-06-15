@@ -5,6 +5,7 @@ import { calculateFarm } from '@/utils/calculations'
 import { useContext, useMemo } from 'react'
 import { BarChart } from 'react-native-gifted-charts'
 import CardWrapperShadow from '../CardWrapperShadow'
+import { useCurrentPlayer } from '@/hooks/stores/useCurrentPlayer'
 
 
 type BarElement = {
@@ -18,18 +19,20 @@ type BarElement = {
 const TotalCSBar = () => {
 
   const context = useContext(MatchContext)
-
   if (!context)
     return;
+  const currentPlayer = useCurrentPlayer();
 
-  const matchData: MatchInfo = context.matchData;
+  if (!currentPlayer)
+    return
 
+  const matchData: MatchInfo = context.matchInfoData;
   const barData: BarElement[] = useMemo(() => {
     const res = new Array<BarElement>();
     matchData.info.participants.forEach(player => res.push({
       value: calculateFarm(player),
       label: player.championName,
-      frontColor: player.puuid == context.currentPlayer.puuid ? "#006e90" : "#f18f01",
+      frontColor: player.puuid == currentPlayer.puuid ? "#006e90" : "#f18f01",
     }
     )
     )

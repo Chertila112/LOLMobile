@@ -39,7 +39,7 @@ interface PlayerItemProps {
 
 const PlayerItem = ({ itemId }: PlayerItemProps) => {
   return (
-    <View className='player-item aspect-square'>
+    <View className='player-item h-full aspect-square'>
       <ImageContainer src={DDragon.getItem(itemId)} />
     </View>
   );

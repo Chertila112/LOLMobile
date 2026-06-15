@@ -1,20 +1,56 @@
 import * as z from 'zod'
 
-export const SummonerRankSchema = z.object({
-  puuid: z.string(),
-  queueType: z.string().optional(),
-  tier: z.string(),
-  rank: z.string(),
+export const ChampionStatsSchema = z.object({
+  champion: z.string(),
+  games: z.number(),
   wins: z.number(),
   losses: z.number(),
+  kda: z.number(),
+  winrate: z.number(),
+  avgKills: z.number(),
+  avgDeaths: z.number(),
+  avgAssists: z.number(),
+  avgCs: z.number(),
+  avgDamage: z.number(),
+  recent: z.array(z.enum(["W", "L"])),
+
+  damageStd: z.number(),
+  damageMedian: z.number(),
+  damageIqr: z.tuple([z.number(), z.number()]),
+  damageEwma: z.number(),
+  damageZLast: z.number(),
+  csWinCorrelation: z.number(),
+
+  avgVisionPerMin: z.number().nullable(),
+  firstBloodTimeAvg: z.number().nullable(),
+  deathPhases: z.object({
+    early: z.number(),
+    mid: z.number(),
+    late: z.number(),
+  }),
+  topDamageWinrate: z.number().nullable(),
+  bottomDamageWinrate: z.number().nullable(),
+  totalGamesWithTimeline: z.number(),
+});
+
+export type ChampStat = z.infer<typeof ChampionStatsSchema>;
+
+export const SummonerRankSchema = z.object({
+  puuid: z.string(),
+  queueType: z.string().nullable().optional(),
+  tier: z.string(),
+  rank: z.string().optional().nullable(),
   username: z.string(),
   tag: z.string(),
   region: z.string(),
   iconId: z.number(),
   level: z.number(),
   version: z.string(),
-  leaguePoints: z.number(),
-  matchesIds: z.array(z.string())
+  leaguePoints: z.number().nonnegative(),
+  wins: z.number().nonnegative(),
+  losses: z.number().nonnegative(),
+  matchesIds: z.array(z.string()),
+  championStats: z.array(ChampionStatsSchema)
 })
 
 export type SummonerRank = z.infer<typeof SummonerRankSchema>;

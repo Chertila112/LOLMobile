@@ -1,28 +1,32 @@
-import { Participant } from '@/types/types'
+import { MatchInfo, Participant } from '@/types/types'
 import { View, Text, Image } from 'react-native'
 import { DDragon } from '@/utils/ddragon'
 import { Link } from 'expo-router'
 import PlayerItems from '../user/PlayerItems'
 import CardWrapperShadow from '../CardWrapperShadow'
 import SummonerSpell from '../SummonerSpell'
-
-
-
+import { getQueuesById } from '@/utils/calculations'
 
 interface MatchCardProps {
-  players: Participant[],
-  puuid: string,
-  matchId: string
+  match: MatchInfo,
+  player: Participant
 }
 
 const calculateKDA = (kills: number, deaths: number, assists: number) =>
   deaths !== 0 ? ((kills + assists) / deaths).toFixed(2) : (kills + assists)
 
-const MatchCard = ({ matchId, players, puuid }: MatchCardProps) => {
-  const player = players.find(p => p.puuid === puuid) as Participant;
+const MatchCard = ({ match, player }: MatchCardProps) => {
+
 
   return (
-    <Link href={`/match/${matchId}`}>
+    <Link href={{
+      pathname: '/match/[id]',
+      params: {
+        id: match.metadata.matchId,
+        puuid: player.puuid,
+      }
+    }
+    }>
       <CardWrapperShadow>
         <View className='w-full p-4 flex-row bg-dark-2 rounded-3xl gap-2 min-h-[90px]'>
           <View className='h-[70px] w-[70px] flex-1 my-auto overflow-hidden rounded-l-2xl border border-dark-6'>
@@ -49,6 +53,9 @@ const MatchCard = ({ matchId, players, puuid }: MatchCardProps) => {
                 {player.win ? 'Victory' : 'Defeat'}
               </Text>
               <Text className='text-base text-center text-dark-6'>
+                {getQueuesById(match.info.queueId)?.description?.split(" ").slice(1, -1).join(" ")}
+              </Text>
+              <Text className='text-base text-center text-dark-6'>
                 {`${player.kills}/${player.deaths}/${player.assists}`}
               </Text>
               <Text className='text-sm text-center text-dark-6'>
@@ -69,7 +76,7 @@ const MatchCard = ({ matchId, players, puuid }: MatchCardProps) => {
           </View>
         </View>
       </CardWrapperShadow>
-    </Link>
+    </Link >
   )
 }
 

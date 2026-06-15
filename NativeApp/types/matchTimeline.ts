@@ -1,4 +1,4 @@
-import z, { string } from "zod";
+import z from "zod";
 
 
 const PositionSchema = z.object({
@@ -76,6 +76,8 @@ const ItemPurchasedEventSchema = BaseEventSchema.extend({
   type: z.literal('ITEM_PURCHASED')
 });
 
+export type ItemPurchasedEvent = z.infer<typeof ItemPurchasedEventSchema>;
+
 const ItemDestroyedEventSchema = BaseEventSchema.extend({
   itemId: z.number(),
   participantId: z.number(),
@@ -89,6 +91,13 @@ const SkillLevelUpEventSchema = BaseEventSchema.extend({
   type: z.literal('SKILL_LEVEL_UP')
 });
 
+const EliteMonsterKillSchema = BaseEventSchema.extend({
+  assistingParticipantIds: z.array(z.number()),
+  killerTeamId: z.number(),
+  monsterType: z.string(),
+  position: PositionSchema,
+  type: z.literal('ELITE_MONSTER_KILL'),
+});
 const LevelUpEventSchema = BaseEventSchema.extend({
   level: z.number(),
   participantId: z.number(),
@@ -133,27 +142,12 @@ const BuildingKillEventSchema = BaseEventSchema.extend({
   type: z.literal('BUILDING_KILL')
 });
 
-const KnownEventSchema = z.discriminatedUnion('type', [
-  PauseEndEventSchema,
-  ItemPurchasedEventSchema,
-  ItemDestroyedEventSchema,
-  SkillLevelUpEventSchema,
-  LevelUpEventSchema,
-  WardPlacedEventSchema,
-  BuildingKillEventSchema,
-  ChampionKillEventSchema,
-  TurretPlateDestroyedEventSchema,
-]);
-
-const UnknownEventSchema = BaseEventSchema.extend({
+const RawEventSchema = z.object({
+  timestamp: z.number(),
   type: z.string(),
-});
+}).passthrough();
 
-const EventSchema = z.union([
-  KnownEventSchema, UnknownEventSchema
-])
-
-export type event = z.infer<typeof EventSchema>;
+export type event = z.infer<typeof RawEventSchema>;
 
 const ParticipantFrameSchema = z.object({
   championStats: ChampionStatsSchema,
@@ -173,7 +167,7 @@ const ParticipantFrameSchema = z.object({
 export type ParticipantFrame = z.infer<typeof ParticipantFrameSchema>;
 
 const FrameSchema = z.object({
-  events: z.array(EventSchema),
+  events: z.array(RawEventSchema),
   participantFrames: z.record(z.string(), ParticipantFrameSchema),
   timestamp: z.number()
 });
@@ -193,7 +187,7 @@ const InfoSchema = z.object({
 export const MatchTimelineSchema = z.object({
   metadata: MetadataSchema,
   info: InfoSchema
-});
+}).optional();
 
 export type MatchTimeline = z.infer<typeof MatchTimelineSchema>;
 
@@ -201,6 +195,14 @@ export type ParticipantFrameTimed = {
   participants: ParticipantFrame[],
   timestamp: number
 }
+
+export type ChampionKillEvent = z.infer<typeof ChampionKillEventSchema>;
+
+export type BuildingKillEvent = z.infer<typeof BuildingKillEventSchema>;
+
+export type RawEvent = z.infer<typeof RawEventSchema>;
+
+export type EliteMonsterKill = z.infer<typeof EliteMonsterKillSchema>;
 
 export type statByTimestamp = {
   stat: number,

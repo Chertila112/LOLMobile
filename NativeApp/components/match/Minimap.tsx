@@ -1,42 +1,66 @@
-import { MatchContext, useMatchContext } from '@/contexts/useMatchContext'
-import { ChampionKillEvent, useEvents } from '@/hooks/memo/useEvents'
-import { MatchTimeline } from '@/types/matchTimeline'
-import { useContext } from 'react'
-import { Image, ImageBackground, View } from 'react-native'
-import KillDetails from '../KillDetails'
+import { useMatchContext } from '@/contexts/useMatchContext'
+import { useCurrentPlayer } from '@/hooks/stores/useCurrentPlayer'
+import { useEvents } from '@/hooks/memo/useEvents'
+import { Image, Text, ImageBackground, View } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
 import { timelineOptions } from '@/hooks/timelineQueryProps'
+import { MapEventType } from './EventFilter'
+import { useMemo } from 'react'
 import CardWrapperShadow from '../CardWrapperShadow'
-
+import EventDetails from '../EventDetails'
 
 interface MinimapData {
   height: number,
   width: number,
 }
 
-interface EventData {
-  height: number,
-  width: number
-  position: {
-    x: number,
-    y: number
+
+interface MinimapProps {
+  filter: Array<MapEventType>;
+}
+
+const eventUrl = (kind: MapEventType, objectiveType?: string) => {
+  switch (kind) {
+    case 'kill':
+      return require('@/assets/images/kill.png');
+    case 'death':
+      return require('@/assets/images/death.png')
+    case 'tower':
+      return require('@/assets/images/tower.png')
+    case 'objective': {
+      switch (objectiveType) {
+        case "BARON_NASHOR":
+          return require('@/assets/images/baron.png')
+        case "RIFTHERALD":
+          return require('@/assets/images/herald.png')
+        case "DRAGON":
+          return require('@/assets/images/dragon.png')
+      }
+    }
   }
 }
 
-const Minimap = () => {
+const Minimap = ({ filter }: MinimapProps) => {
   const match = useMatchContext();
-  if (!match)
-    throw new Error('No match info, value can\'t be undefined!')
-  const { data: timelineData } = useQuery((timelineOptions(match?.matchData.metadata.matchId)))
-  const participantId = match.currentPlayer.participantId;
+  const { data: timelineData } = useQuery((timelineOptions(match?.matchInfoData.metadata.matchId)))
+  const currentPlayer = useCurrentPlayer();
+
+  if (!currentPlayer)
+    return
+
+  const participantId = currentPlayer.participantId;
   const events = useEvents(participantId, timelineData);
+  const filtered = useMemo(() => {
+    return events.filter((e) => filter.includes(e.kind))
+  }, [filter, events])
+
 
   const minimapSettings: MinimapData = {
-    height: 355,
-    width: 355,
+    height: 340,
+    width: 340,
   }
   return (
-    <CardWrapperShadow radius={16}>
+    <CardWrapperShadow style={{ width: minimapSettings.width }} radius={16}>
       <ImageBackground
         source={require('../../assets/images/minimap.png')}
         imageStyle={{
@@ -50,36 +74,40 @@ const Minimap = () => {
           width: minimapSettings.width,
         }}
       >
-        <View className=' h-full'>
+        <View className='h-full'>
 
-          {events.events.map((e, index) => {
-            const WIDTH = 12;
-            const HEIGHT = 12;
-            const killEvent = e as ChampionKillEvent;
-            const kill: EventData = {
-              height: HEIGHT,
-              width: WIDTH,
+          {filtered.map((e, index) => {
+            if (e.kind === 'unknown')
+              return;
+            const WIDTH = 16
+            const HEIGHT = 16;
+            const eventPos = {
               position: {
-                x: killEvent.position.x / 15000 * minimapSettings.width - WIDTH / 2,
-                y: killEvent.position.y / 15200 * (minimapSettings.height - 10) - HEIGHT / 2,
+                x: e.data.position.x / 15000 * minimapSettings.width - WIDTH / 2,
+                y: e.data.position.y / 15000 * (minimapSettings.height) - HEIGHT / 2,
               }
             }
+
             return (
-              <KillDetails
+              <EventDetails
                 key={index}
-                event={killEvent}
-                settings={kill}>
-                <View
-                >
-                  <Image
-                    source={require('@/assets/images/swords.png')}
-                    style={{
-                      height: kill.height,
-                      width: kill.width,
-                    }}>
-                  </Image>
-                </View>
-              </KillDetails>
+                event={e}
+                settings={eventPos}>
+                {
+                  <View
+                  >
+                    <Image
+                      source={
+                        eventUrl(e.kind, e.kind === 'objective' ? e.data.monsterType : '')
+                      }
+                      style={{
+                        height: HEIGHT,
+                        width: WIDTH,
+                      }}>
+                    </Image>
+                  </View>
+                }
+              </EventDetails>
             )
           }
           )}

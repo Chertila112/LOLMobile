@@ -1,16 +1,21 @@
-import { useMatchContext } from '@/contexts/useMatchContext'
 import { useAssetsStore } from '@/hooks/stores/assetsStore';
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
+import { useCurrentPlayer } from '@/hooks/stores/useCurrentPlayer';
 import ImageContainer from '../ImageContainer';
 import { DDragon } from '@/utils/ddragon';
-import { he } from 'zod/v4/locales';
 
 const PlayerRunes = () => {
-  const context = useMatchContext();
 
-  const runes = context.currentPlayer.perks.styles.flatMap(
+  const currentPlayer = useCurrentPlayer();
+
+  if (!currentPlayer)
+    return <View className='p-2'>
+      <Text className='font-bold text-wrap text-dark-6'>No runes in this gamemode!</Text>
+    </View>
+
+  const runes = currentPlayer.perks.styles.flatMap(
     (style) => style.selections.map(
-      selection => selection.perk)).flatMap((id) => useAssetsStore(state => state.runeMap[id].icon));
+      selection => selection.perk)).flatMap((id) => useAssetsStore(state => state.runeMap[id] === undefined ? [] : state.runeMap[id].icon));
 
 
   return (

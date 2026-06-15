@@ -2,8 +2,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Путь к .env относительно текущего скрипта
-dotenv_path = Path(__file__).parent.parent / "API_KEY.env"
+dotenv_path = Path(__file__).parent.parent / ".env"
 load_dotenv(dotenv_path)
 
 

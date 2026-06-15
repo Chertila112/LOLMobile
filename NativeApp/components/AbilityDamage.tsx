@@ -1,12 +1,14 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { View, Text } from 'react-native';
-import { ChampionKillEvent } from '@/hooks/memo/useEvents';
-import { MatchContext } from '@/contexts/useMatchContext';
+import { ChampionKillEvent } from '@/types/matchTimeline';
+import { useMatchContext } from '@/contexts/useMatchContext';
 import ImageContainer from './ImageContainer';
 import { DDragon } from '@/utils/ddragon';
+import { Participant } from '@/types/types';
 
 interface AbilityDamageProps {
   damageData: ChampionKillEvent;
+  killer: Participant | undefined;
 }
 
 interface DamageSpell {
@@ -21,21 +23,14 @@ interface DamageSpell {
 
 const AUTO_ATTACK_ICON = 'https://raw.communitydragon.org/latest/game/assets/ux/deathrecap/autoattack.png';
 
-const AbilityDamage = ({ damageData }: AbilityDamageProps) => {
-  const matchData = useContext(MatchContext);
+const AbilityDamage = ({ damageData, killer }: AbilityDamageProps) => {
+  const matchData = useMatchContext();
 
-  if (!matchData) return;
+  if (!killer)
+    return;
 
   const sortedSpells = useMemo<DamageSpell[]>(() => {
-
-    const { participantId, championName } = matchData.currentPlayer;
-    console.log(damageData)
-    return damageData.victimDamageReceived
-      .filter(
-        (event) =>
-          event.participantId === participantId &&
-          event.spellName?.length >= 0
-      )
+    return damageData.victimDamageReceived.filter(event => event.participantId === killer.participantId)
       .map((event) => {
         let rawKey: string;
         switch (event.spellSlot) {
@@ -60,7 +55,7 @@ const AbilityDamage = ({ damageData }: AbilityDamageProps) => {
         const isAutoAttack = rawKey === 'b' || event.spellName.includes('basicattack');
 
         const url = !isAutoAttack
-          ? DDragon.getAbility(championName, rawKey)
+          ? DDragon.getAbility(killer.championName, rawKey)
           : AUTO_ATTACK_ICON;
         return {
           originalName: event.spellName,

@@ -1,10 +1,13 @@
-import { MatchInfo, Participant } from "@/types/types";
+import { useMatchContext } from "@/contexts/useMatchContext";
 import { useMemo } from "react";
 
-export const useCurrentPlayer = (matchInfoData: MatchInfo | undefined, puuid: string): Participant | undefined => {
+export function useCurrentPlayer() {
+  const { matchInfoData, currentPlayerId } = useMatchContext();
+  if (matchInfoData.info.gameMode === 'CHERRY')
+    return undefined;
   return useMemo(() => {
-    if (!matchInfoData)
-      return undefined;
-    return matchInfoData?.info.participants.find(p => p.puuid === puuid);
-  }, [puuid, matchInfoData]);
+    return matchInfoData.info.participants.find(
+      p => p.puuid === currentPlayerId
+    );
+  }, [matchInfoData, currentPlayerId]);
 }

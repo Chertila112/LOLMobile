@@ -6,10 +6,6 @@ import WinRateChart from '../user/WinRateChart';
 import Popup from '../Popup';
 import MatchContainer from './MatchContainer';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { usePlayerStore } from '@/hooks/stores/currentPlayerStore';
-import { useEffect } from 'react';
-import { da } from 'zod/v4/locales';
-
 
 interface MainStatsProps {
   summoner: Summoner | null,
@@ -17,12 +13,7 @@ interface MainStatsProps {
 
 const MainStats = ({ summoner }: MainStatsProps) => {
   const { isLoading, isPending, data, error } = useRankStats(summoner);
-  const setCurrentPlayerId = usePlayerStore(state => state.setCurrentPlayerId);
 
-  useEffect(() => {
-    if (data?.puuid)
-      setCurrentPlayerId(data.puuid)
-  }, [data?.puuid, setCurrentPlayerId])
 
   return (<>
     {error && <Popup msg={error.message}></Popup>}

@@ -5,8 +5,7 @@ import { DDragon } from '@/utils/ddragon'
 import { calculateFarm, calculateKDA } from '@/utils/calculations'
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated'
 import CardWrapperShadow from '../CardWrapperShadow'
-import { usePlayerStore } from '@/hooks/stores/currentPlayerStore'
-import { StyleSheet } from 'react-native'
+import { useMatchContext } from '@/contexts/useMatchContext'
 
 
 interface MatchParticipantProps {
@@ -16,7 +15,7 @@ interface MatchParticipantProps {
 
 const MatchParticipant = ({ player }: MatchParticipantProps) => {
 
-  const setPlayer = usePlayerStore((state) => state.setCurrentPlayerId)
+  const setPlayer = useMatchContext().setCurrentPlayerId;
 
   return (
     <Pressable onPress={() => setPlayer(player.puuid)}>
@@ -64,15 +63,5 @@ const MatchParticipant = ({ player }: MatchParticipantProps) => {
     </Pressable>
   )
 }
-const styles = StyleSheet.create({
-  button: {
-    width: '100%',
-    height: '100%',
-    transform: [{ scale: 1.5 }]
-  },
-  buttonPressed: {
-    transform: [{ scale: 0.8 }]
-  }
-})
 
 export default MatchParticipant

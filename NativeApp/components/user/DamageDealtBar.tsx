@@ -1,14 +1,16 @@
-import { MatchContext } from '@/contexts/useMatchContext'
+import { useMatchContext } from '@/contexts/useMatchContext'
 import { MatchInfo } from '@/types/types'
 import { View, Text } from 'react-native'
-import { useContext, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { BarChart } from 'react-native-gifted-charts'
 import CardWrapperShadow from '../CardWrapperShadow'
+import { useCurrentPlayer } from '@/hooks/stores/useCurrentPlayer'
 
 type StackElement = {
   value: number,
   color: string,
   marginBottom?: number
+  barWidth?: number
 }
 
 
@@ -20,12 +22,13 @@ type StackBar = {
 
 const DamageDealtBar = () => {
   const [width, setWidth] = useState(0);
-  const [widthTooltip, setWidthTooltip] = useState(0);
-  const context = useContext(MatchContext)
-  if (!context)
-    return;
+  const [sizeTooltip, setSizeTooltip] = useState<{ width: number, height: number }>({ width: 0, height: 0 });
+  const context = useMatchContext();
+  const matchData: MatchInfo = context.matchInfoData;
 
-  const matchData: MatchInfo = context.matchData;
+  const currentPlayer = useCurrentPlayer();
+  if (!currentPlayer)
+    return;
 
   const stackData: StackBar[] = useMemo(() => {
     const elems: StackBar[] = matchData.info.participants.flatMap(
@@ -33,11 +36,13 @@ const DamageDealtBar = () => {
         const stacks: StackElement[] = [
           {
             value: player.physicalDamageDealtToChampions,
-            color: "#AA5050"
+            color: player.participantId === currentPlayer.participantId ? "#CC5050" : "#AA5050",
+            barWidth: player.participantId === currentPlayer.participantId ? 45 : 30,
           },
+
           {
             value: player.magicDamageDealtToChampions,
-            color: "#1080AA",
+            color: player.participantId === currentPlayer.participantId ? "#1080CC" : "#1080AA",
             marginBottom: 1,
           },
           {
@@ -73,13 +78,11 @@ const DamageDealtBar = () => {
             stackData={stackData}
             width={width - 90}
             spacing={40}
-            leftShiftForLastIndexTooltip={widthTooltip - 30}
+            leftShiftForLastIndexTooltip={sizeTooltip.width - 30}
             adjustToWidth
             endSpacing={30}
-            yAxisExtraHeight={80}
             xAxisThickness={0}
             rulesType='solid'
-            barBorderColor={'black'}
             rulesLength={width - 100}
             stackBorderTopRightRadius={4}
             stackBorderTopLeftRadius={4}
@@ -88,33 +91,45 @@ const DamageDealtBar = () => {
             renderTooltip={
               (item: StackBar, index: number) => {
                 return <View
-                  onLayout={e => setWidthTooltip(e.nativeEvent.layout.width)}
+                  onLayout={e => setSizeTooltip({
+                    width: e.nativeEvent.layout.width,
+                    height: e.nativeEvent.layout.height
+                  })}
                   key={index}
+                  style={{
+                    position: 'absolute',
+                    zIndex: 10,
+                    top: index > 5 ? 0 : -50
+                  }}
                   className='bg-dark-5 border rounded-md p-2'>
                   {
                     item.stacks.map((val, index) => {
                       switch (index) {
                         case 0: {
-                          return <View className='flex-row'>
-                            <Text className='font-bold'>PHYS:</Text>
+                          return <View key={index + val.value} className='flex-row'>
+                            <Text className='font-bold'>Phys:</Text>
                             <Text> {`${val.value}`} </Text>
                           </View>
                         }
                         case 1: {
-                          return <View className='flex-row'>
-                            <Text className='font-bold'>MAGIC:</Text>
+                          return <View key={index + val.value} className='flex-row'>
+                            <Text className='font-bold'>Magic:</Text>
                             <Text> {`${val.value}`} </Text>
                           </View>
                         }
                         case 2: {
-                          return <View className='flex-row'>
-                            <Text className='font-bold'>TRUE:</Text>
+                          return <View key={index + val.value} className='flex-row'>
+                            <Text className='font-bold'>True:</Text>
                             <Text> {`${val.value}`} </Text>
                           </View>
                         }
                       }
                     })
                   }
+                  <View className='flex-row'>
+                    <Text className='font-bold'>Total:</Text>
+                    <Text> {item.stacks.reduce((accumulator, value) => accumulator + value.value, 0)}</Text>
+                  </View>
                 </View>
               }
             }
@@ -125,7 +140,6 @@ const DamageDealtBar = () => {
             xAxisLabelTextStyle={{
               color: 'gray',
             }}
-            barWidth={30}
             showYAxisIndices
           >
           </BarChart>

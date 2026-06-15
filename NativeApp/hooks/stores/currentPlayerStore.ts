@@ -1,14 +1,30 @@
+import { Summoner } from '@/types/types';
 import { create } from 'zustand';
-import { Participant } from '@/types/types';
 
-interface PlayerStore {
-  currentPlayerId: string,
-  setCurrentPlayerId: (playerId: string) => void;
+interface PlayerState {
+  playerSearchParams: Summoner;
+  setPlayerSearchParams: (summoner: Summoner) => void;
   clearCurrentPlayer: () => void;
 }
 
-export const usePlayerStore = create<PlayerStore>((set) => ({
-  currentPlayerId: "",
-  setCurrentPlayerId: (playerId) => set({ currentPlayerId: playerId }),
-  clearCurrentPlayer: () => set({ currentPlayerId: "" })
-}));
+export const usePlayerStore = create<PlayerState>((set) => (
+  {
+    playerSearchParams: {
+      username: '',
+      tag: '',
+      region: '',
+    },
+    setPlayerSearchParams: (summoner: Summoner) => {
+      set({ playerSearchParams: summoner })
+    },
+    clearCurrentPlayer: () =>
+      set({
+        playerSearchParams: {
+          username: '',
+          tag: '',
+          region: ''
+        }
+      })
+  }
+));
+

@@ -25,7 +25,7 @@ const UserCard = ({ user }: UserCardProps) => {
         style={styles.gradientBorder}
       >
         <View className='justify-start p-2 rounded-3xl gap-2 bg-dark-2'>
-          <View className='flex-row gap-1 p-1 bg-dark-3 rounded-2xl overflow-hidden h-[50px]'>
+          <View className='flex-row gap-2 p-1 bg-dark-3 rounded-2xl overflow-hidden h-[50px]'>
             <Image
               src={`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/profile-icons/${user.iconId}.jpg`}
               className='h-full border rounded-xl'
@@ -41,7 +41,7 @@ const UserCard = ({ user }: UserCardProps) => {
             <Text className='text-dark-7 font-semibold w-full text-center text-base'>
               {`${user?.tier} ${user?.rank}`}
             </Text>
-            <View className='flex-row'>
+            <View className='flex-row gap-2 px-2'>
               <Image
                 src={`https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-shared-components/global/default/images/${user?.tier.toLowerCase()}.png`}
                 height={80}

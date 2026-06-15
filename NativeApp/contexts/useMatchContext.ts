@@ -1,12 +1,12 @@
 import { MatchInfo } from "@/types/types";
-import { Participant } from "@/types/types";
 import { createContext, useContext } from "react";
 
 
 
 type MatchContext = {
-  matchData: MatchInfo,
-  currentPlayer: Participant,
+  matchInfoData: MatchInfo,
+  currentPlayerId: string,
+  setCurrentPlayerId: (puuid: string) => void,
 }
 
 

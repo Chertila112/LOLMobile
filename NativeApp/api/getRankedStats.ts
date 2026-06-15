@@ -18,9 +18,10 @@ async function getRankedStats(username: string, tag: string, region: string): Pr
   const data = await response.json();
 
   const rawData = SummonerRankSchema.safeParse(data)
-  if (!rawData.success)
+  if (!rawData.success) {
+    console.log(rawData.error);
     throw rawData.error;
-
+  }
   return rawData.data;
 }
 
